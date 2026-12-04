@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<h1>Request Service</h1>
+
+<% if (errors.length > 0) { %>
+  <ul class="errors">
+    <% errors.forEach(error => { %>
+      <li><%= error.msg %></li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<form action="/service/new" method="POST" class="form">
+  <label for="vehicle_info">Your vehicle (year, make, model)</label>
+  <input type="text" id="vehicle_info" name="vehicle_info" maxlength="150" required
+         placeholder="2015 Honda Civic" value="<%= formData.vehicle_info || '' %>">
+
+  <label for="service_type">Service type</label>
+  <select id="service_type" name="service_type" required>
+    <option value="">Choose...</option>
+    <% serviceTypes.forEach(type => { %>
+      <option value="<%= type %>" <%= formData.service_type === type ? 'selected' : '' %>><%= type %></option>
+    <% }) %>
+  </select>
+
+  <label for="description">Details (optional)</label>
+  <textarea id="description" name="description" rows="4" maxlength="2000"><%= formData.description || '' %></textarea>
+
+  <button type="submit">Submit Request</button>
+</form>
+<%- include('../partials/footer') %>

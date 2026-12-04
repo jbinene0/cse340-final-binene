@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<h1>My Service Requests</h1>
+
+<% if (submitted) { %>
+  <p class="success">Request submitted. We'll update its status as work progresses.</p>
+<% } %>
+
+<p><a href="/service/new">+ New request</a></p>
+
+<% if (requests.length === 0) { %>
+  <p>You haven't submitted any service requests yet.</p>
+<% } else { %>
+  <table class="table">
+    <thead>
+      <tr><th>Vehicle</th><th>Service</th><th>Status</th><th>Submitted</th></tr>
+    </thead>
+    <tbody>
+      <% requests.forEach(request => { %>
+        <tr>
+          <td><%= request.vehicle_info %></td>
+          <td><%= request.service_type %></td>
+          <td><%= request.status %></td>
+          <td><%= new Date(request.created_at).toLocaleDateString() %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('../partials/footer') %>
