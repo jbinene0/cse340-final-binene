@@ -4,7 +4,7 @@ import { vehicleDetailPage, categoryPage } from './vehicles/vehicles.js';
 import { contactValidation, showContactForm, submitContactForm } from './forms/contact.js';
 import { registrationValidation, showRegistrationForm, submitRegistration } from './forms/registration.js';
 import { loginValidation, showLoginForm, submitLogin, logout } from './forms/login.js';
-import { reviewValidation, submitReview } from './reviews/reviews.js';
+import { reviewValidation, submitReview, showEditReview, submitEditReview, submitDeleteReview } from './reviews/reviews.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
 
 
@@ -26,5 +26,8 @@ router.post('/logout', logout);
 
 // Logged-in users
 router.post('/vehicle/:id/reviews', requireLogin, reviewValidation, submitReview);
+router.get('/reviews/:id/edit', requireLogin, showEditReview);
+router.post('/reviews/:id/edit', requireLogin, reviewValidation, submitEditReview);
+router.post('/reviews/:id/delete', requireLogin, submitDeleteReview);
 
 export default router;

@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<a href="/vehicle/<%= review.vehicle_id %>#reviews">&larr; Back to vehicle</a>
+
+<h1>Edit your review</h1>
+<p><%= review.year %> <%= review.make %> <%= review.model %></p>
+
+<% if (errors.length > 0) { %>
+  <ul class="errors">
+    <% errors.forEach(error => { %>
+      <li><%= error.msg %></li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<form action="/reviews/<%= review.review_id %>/edit" method="POST" class="form">
+  <label for="rating">Rating</label>
+  <select id="rating" name="rating" required>
+    <% for (let n = 5; n >= 1; n--) { %>
+      <option value="<%= n %>" <%= String(formData.rating) === String(n) ? 'selected' : '' %>><%= n %> star<%= n > 1 ? 's' : '' %></option>
+    <% } %>
+  </select>
+
+  <label for="body">Review</label>
+  <textarea id="body" name="body" rows="4" maxlength="2000" required><%= formData.body || '' %></textarea>
+
+  <button type="submit">Save Changes</button>
+</form>
+<%- include('../partials/footer') %>

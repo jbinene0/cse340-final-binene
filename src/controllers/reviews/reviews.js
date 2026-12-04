@@ -1,5 +1,5 @@
 import { body, validationResult, matchedData } from 'express-validator';
-import { createReview } from '../../models/reviews/reviews.js';
+import { createReview, getReviewForUser, updateReview, deleteReview } from '../../models/reviews/reviews.js';
 import { renderVehicleDetail } from '../vehicles/vehicles.js';
 import { parseId } from '../../utils/parse-id.js';
 
@@ -42,4 +42,45 @@ const submitReview = async (req, res, next) => {
   res.redirect(`/vehicle/${vehicleId}#reviews`);
 };
 
-export { reviewValidation, submitReview };
+const showEditReview = async (req, res, next) => {
+  const reviewId = parseId(req.params.id);
+  if (!reviewId) return next();
+
+  const review = await getReviewForUser(reviewId, req.session.user.userId);
+  if (!review) return next();
+
+  res.render('reviews/edit', { title: 'Edit Review', review, errors: [], formData: review });
+};
+
+const submitEditReview = async (req, res, next) => {
+  const reviewId = parseId(req.params.id);
+  if (!reviewId) return next();
+  const userId = req.session.user.userId;
+
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    const review = await getReviewForUser(reviewId, userId);
+    if (!review) return next();
+    return res.status(400).render('reviews/edit', {
+      title: 'Edit Review', review, errors: errors.array(), formData: req.body
+    });
+  }
+
+  const { rating, body: text } = matchedData(req);
+  const updated = await updateReview({ reviewId, userId, rating, body: text });
+  if (!updated) return next();
+
+  res.redirect(`/vehicle/${updated.vehicle_id}#reviews`);
+};
+
+const submitDeleteReview = async (req, res, next) => {
+  const reviewId = parseId(req.params.id);
+  if (!reviewId) return next();
+
+  const deleted = await deleteReview(reviewId, req.session.user.userId);
+  if (!deleted) return next();
+
+  res.redirect(`/vehicle/${deleted.vehicle_id}#reviews`);
+};
+
+export { reviewValidation, submitReview, showEditReview, submitEditReview, submitDeleteReview };

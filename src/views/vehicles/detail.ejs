@@ -44,6 +44,11 @@
     <p><a href="/login">Log in</a> to leave a review.</p>
   <% } else if (userReview) { %>
     <p>You've reviewed this vehicle.</p>
+    <a href="/reviews/<%= userReview.review_id %>/edit">Edit your review</a>
+    <form action="/reviews/<%= userReview.review_id %>/delete" method="POST" class="inline-form-light"
+          onsubmit="return confirm('Delete your review?');">
+      <button type="submit">Delete</button>
+    </form>
   <% } else { %>
     <h3>Leave a review</h3>
     <% if (errors.length > 0) { %>
