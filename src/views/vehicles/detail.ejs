@@ -24,4 +24,50 @@
 <% if (vehicle.description) { %>
   <p><%= vehicle.description %></p>
 <% } %>
+
+<section id="reviews">
+  <h2>Reviews</h2>
+
+  <% if (reviews.length === 0) { %>
+    <p>No reviews yet.</p>
+  <% } else { %>
+    <% reviews.forEach(review => { %>
+      <article class="review">
+        <p><strong><%= review.first_name %></strong> · <%= '★'.repeat(review.rating) %><%= '☆'.repeat(5 - review.rating) %></p>
+        <p><%= review.body %></p>
+        <small><%= new Date(review.created_at).toLocaleDateString() %></small>
+      </article>
+    <% }) %>
+  <% } %>
+
+  <% if (!user) { %>
+    <p><a href="/login">Log in</a> to leave a review.</p>
+  <% } else if (userReview) { %>
+    <p>You've reviewed this vehicle.</p>
+  <% } else { %>
+    <h3>Leave a review</h3>
+    <% if (errors.length > 0) { %>
+      <ul class="errors">
+        <% errors.forEach(error => { %>
+          <li><%= error.msg %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+    <form action="/vehicle/<%= vehicle.vehicle_id %>/reviews" method="POST" class="form">
+      <label for="rating">Rating</label>
+      <select id="rating" name="rating" required>
+        <option value="">Choose...</option>
+        <% for (let n = 5; n >= 1; n--) { %>
+          <option value="<%= n %>" <%= String(formData.rating) === String(n) ? 'selected' : '' %>><%= n %> star<%= n > 1 ? 's' : '' %></option>
+        <% } %>
+      </select>
+
+      <label for="body">Review</label>
+      <textarea id="body" name="body" rows="4" maxlength="2000" required><%= formData.body || '' %></textarea>
+
+      <button type="submit">Post Review</button>
+    </form>
+  <% } %>
+</section>
+
 <%- include('../partials/footer') %>
