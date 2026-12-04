@@ -62,4 +62,4 @@ if (process.env.NODE_ENV?.includes('dev') && process.env.ENABLE_SQL_LOGGING === 
 }
 
 export { pool };
-export default db;
+export default db;``
