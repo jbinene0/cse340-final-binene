@@ -1,0 +1,41 @@
+<%- include('../../partials/header') %>
+<a href="/dashboard">&larr; Dashboard</a>
+<h1>Manage Vehicles</h1>
+
+<% if (message) { %>
+  <p class="success"><%= message %></p>
+<% } %>
+
+<% if (user.role === 'owner') { %>
+  <p><a href="/dashboard/vehicles/new">+ Add vehicle</a></p>
+<% } %>
+
+<table class="table">
+  <thead>
+    <tr><th>Vehicle</th><th>Category</th><th>Price</th><th>Mileage</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    <% vehicles.forEach(vehicle => { %>
+      <tr>
+        <td><a href="/vehicle/<%= vehicle.vehicle_id %>"><%= vehicle.year %> <%= vehicle.make %> <%= vehicle.model %></a></td>
+        <td><%= vehicle.category || 'Uncategorized' %></td>
+        <td><%= Number(vehicle.price).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) %></td>
+        <td><%= vehicle.mileage.toLocaleString() %></td>
+        <td>
+          <%= vehicle.is_available ? 'Available' : 'Sold' %>
+          <% if (vehicle.is_featured) { %><span class="badge">Featured</span><% } %>
+        </td>
+        <td>
+          <a href="/dashboard/vehicles/<%= vehicle.vehicle_id %>/edit">Edit</a>
+          <% if (user.role === 'owner') { %>
+            <form action="/dashboard/vehicles/<%= vehicle.vehicle_id %>/delete" method="POST" class="inline-form-light"
+                  onsubmit="return confirm('Delete this vehicle? Its reviews and images will also be deleted.');">
+              <button type="submit">Delete</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<%- include('../../partials/footer') %>
