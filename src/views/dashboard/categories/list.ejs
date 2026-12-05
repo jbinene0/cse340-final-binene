@@ -1,0 +1,51 @@
+<%- include('../../partials/header') %>
+<a href="/dashboard">&larr; Dashboard</a>
+<h1>Manage Categories</h1>
+
+<% if (message) { %>
+  <p class="success"><%= message %></p>
+<% } %>
+
+<% if (errors.length > 0) { %>
+  <ul class="errors">
+    <% errors.forEach(error => { %>
+      <li><%= error.msg %></li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<h2>Add a category</h2>
+<form action="/dashboard/categories" method="POST" class="form">
+  <label for="new-name">Name</label>
+  <input type="text" id="new-name" name="name" maxlength="50" required>
+  <button type="submit">Add Category</button>
+</form>
+
+<h2>Existing categories</h2>
+<table class="table">
+  <thead>
+    <tr><th>Name</th><th>Vehicles</th><th>Rename</th><th></th></tr>
+  </thead>
+  <tbody>
+    <% categories.forEach(category => { %>
+      <tr>
+        <td><%= category.name %></td>
+        <td><%= category.vehicle_count %></td>
+        <td>
+          <form action="/dashboard/categories/<%= category.category_id %>/edit" method="POST" class="inline-form-light">
+            <input type="text" name="name" maxlength="50" required value="<%= category.name %>"
+                   aria-label="New name for <%= category.name %>">
+            <button type="submit">Save</button>
+          </form>
+        </td>
+        <td>
+          <form action="/dashboard/categories/<%= category.category_id %>/delete" method="POST" class="inline-form-light"
+                onsubmit="return confirm('Delete <%= category.name %>? <%= category.vehicle_count %> vehicle(s) will become uncategorized.');">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<%- include('../../partials/footer') %>

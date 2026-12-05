@@ -11,9 +11,11 @@ import { statusValidation, noteValidation, staffRequestsList, staffRequestDetail
 import { requireLogin, requireRole } from '../middleware/auth.js';
 import { staffReviewsList, staffDeleteReview } from './dashboard/reviews.js';
 import { messagesList, toggleRead } from './dashboard/messages.js';
+import { categoryValidation, categoriesPage, addCategory, editCategory, removeCategory } from './dashboard/categories.js';
 
 const router = Router();
 const staffOnly = requireRole('owner', 'employee');
+const ownerOnly = requireRole('owner');
 
 // Public pages
 router.get('/', homePage);
@@ -49,5 +51,11 @@ router.get('/dashboard/reviews', staffOnly, staffReviewsList);
 router.post('/dashboard/reviews/:id/delete', staffOnly, staffDeleteReview);
 router.get('/dashboard/messages', staffOnly, messagesList);
 router.post('/dashboard/messages/:id/toggle-read', staffOnly, toggleRead);
+
+// Owner only
+router.get('/dashboard/categories', ownerOnly, categoriesPage);
+router.post('/dashboard/categories', ownerOnly, categoryValidation, addCategory);
+router.post('/dashboard/categories/:id/edit', ownerOnly, categoryValidation, editCategory);
+router.post('/dashboard/categories/:id/delete', ownerOnly, removeCategory);
 
 export default router;
