@@ -1,4 +1,4 @@
-import db from '../db.js';
+import db, { pool } from '../db.js';
 
 /**
  * Get featured, available vehicles for the home page,
@@ -77,35 +77,72 @@ const getAllVehiclesAdmin = async () => {
   return result.rows;
 };
 
-const createVehicle = async (data) => {
-  const sql = `
-    INSERT INTO vehicles (category_id, make, model, year, price, mileage, description, is_available, is_featured)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-    RETURNING vehicle_id
-  `;
-  const result = await db.query(sql, [
-    data.categoryId, data.make, data.model, data.year, data.price,
-    data.mileage, data.description, data.isAvailable, data.isFeatured
-  ]);
-  return result.rows[0];
+// Runs fn inside a transaction and always releases the connection
+const withTransaction = async (fn) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 };
 
-const updateVehicle = async (vehicleId, data) => {
-  const sql = `
-    UPDATE vehicles
-    SET category_id = $1, make = $2, model = $3, year = $4, price = $5,
-        mileage = $6, description = $7, is_available = $8, is_featured = $9,
-        updated_at = NOW()
-    WHERE vehicle_id = $10
-    RETURNING vehicle_id
-  `;
-  const result = await db.query(sql, [
-    data.categoryId, data.make, data.model, data.year, data.price,
-    data.mileage, data.description, data.isAvailable, data.isFeatured,
-    vehicleId
-  ]);
-  return result.rows[0];
+// Replaces the vehicle's primary image, or removes it when imageUrl is empty
+const savePrimaryImage = async (client, vehicleId, imageUrl, altText) => {
+  await client.query(
+    'DELETE FROM vehicle_images WHERE vehicle_id = $1 AND is_primary = TRUE',
+    [vehicleId]
+  );
+  if (imageUrl) {
+    await client.query(
+      `INSERT INTO vehicle_images (vehicle_id, image_url, alt_text, is_primary)
+       VALUES ($1, $2, $3, TRUE)`,
+      [vehicleId, imageUrl, altText]
+    );
+  }
 };
+
+// Vehicle and its primary image are saved together (all or nothing)
+const createVehicle = async (data) => withTransaction(async (client) => {
+  const result = await client.query(
+    `INSERT INTO vehicles (category_id, make, model, year, price, mileage, description, is_available, is_featured)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+     RETURNING vehicle_id`,
+    [
+      data.categoryId, data.make, data.model, data.year, data.price,
+      data.mileage, data.description, data.isAvailable, data.isFeatured
+    ]
+  );
+  const vehicle = result.rows[0];
+  await savePrimaryImage(client, vehicle.vehicle_id, data.imageUrl, data.imageAlt);
+  return vehicle;
+});
+
+// Returns undefined if no vehicle has that ID
+const updateVehicle = async (vehicleId, data) => withTransaction(async (client) => {
+  const result = await client.query(
+    `UPDATE vehicles
+     SET category_id = $1, make = $2, model = $3, year = $4, price = $5,
+         mileage = $6, description = $7, is_available = $8, is_featured = $9,
+         updated_at = NOW()
+     WHERE vehicle_id = $10
+     RETURNING vehicle_id`,
+    [
+      data.categoryId, data.make, data.model, data.year, data.price,
+      data.mileage, data.description, data.isAvailable, data.isFeatured,
+      vehicleId
+    ]
+  );
+  if (result.rowCount === 0) return undefined;
+  await savePrimaryImage(client, vehicleId, data.imageUrl, data.imageAlt);
+  return result.rows[0];
+});
 
 // Images and reviews are removed too (ON DELETE CASCADE)
 const deleteVehicle = async (vehicleId) => {
@@ -116,4 +153,7 @@ const deleteVehicle = async (vehicleId) => {
   return result.rows[0];
 };
 
-export { getFeaturedVehicles, getVehicleById, getVehicleImages, getVehiclesByCategory, getAllVehiclesAdmin, createVehicle, updateVehicle, deleteVehicle };
+export {
+  getFeaturedVehicles, getVehicleById, getVehicleImages, getVehiclesByCategory,
+  getAllVehiclesAdmin, createVehicle, updateVehicle, deleteVehicle
+};

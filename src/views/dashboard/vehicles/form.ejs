@@ -41,6 +41,17 @@
   <label for="description">Description</label>
   <textarea id="description" name="description" rows="4" maxlength="2000"><%= formData.description || '' %></textarea>
 
+  <label for="image_url">Primary image (optional)</label>
+  <input type="text" id="image_url" name="image_url" maxlength="255"
+         placeholder="/images/vehicles/ford-f150.jpg or https://..."
+         value="<%= formData.image_url || '' %>">
+
+  <label for="image_alt">Image description (alt text)</label>
+  <input type="text" id="image_alt" name="image_alt" maxlength="255"
+         placeholder="Blue 2019 Ford F-150, front view"
+         value="<%= formData.image_alt || '' %>">
+  <small>Leave the image blank to remove it.</small>
+
   <label>
     <input type="checkbox" name="is_available" <%= isChecked(formData.is_available) ? 'checked' : '' %>>
     Available for sale

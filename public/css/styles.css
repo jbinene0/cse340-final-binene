@@ -30,3 +30,5 @@ main { padding: 1rem; min-height: 70vh; }
 .unread { background: #f0f7ff; }
 .badge { background: #1d4ed8; color: #fff; border-radius: 4px; padding: 0 0.4rem; font-size: 0.8rem; }
 .message-body { white-space: pre-wrap; }
+
+.vehicle-images img { max-width: 100%; height: auto; border-radius: 6px; }

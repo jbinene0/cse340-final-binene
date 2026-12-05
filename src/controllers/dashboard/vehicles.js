@@ -1,6 +1,6 @@
 import { body, validationResult, matchedData } from 'express-validator';
 import {
-  getVehicleById, getAllVehiclesAdmin, createVehicle, updateVehicle, deleteVehicle
+  getVehicleById, getVehicleImages, getAllVehiclesAdmin, createVehicle, updateVehicle, deleteVehicle
 } from '../../models/vehicles/vehicles.js';
 import { getAllCategories } from '../../models/vehicles/categories.js';
 import { parseId } from '../../utils/parse-id.js';
@@ -34,7 +34,33 @@ const vehicleValidation = [
       }
     }),
   body('description').trim()
-    .isLength({ max: 2000 }).withMessage('Description must be 2000 characters or fewer.')
+    .isLength({ max: 2000 }).withMessage('Description must be 2000 characters or fewer.'),
+  body('image_url').trim()
+    .isLength({ max: 255 }).withMessage('Image URL must be 255 characters or fewer.')
+    .custom((value) => {
+      if (!value) return true; // blank = no image
+      // A file in public/images/vehicles, e.g. /images/vehicles/ford-f150.jpg
+      if (/^\/images\/vehicles\/[A-Za-z0-9_-]+\.(jpe?g|png|webp)$/i.test(value)) return true;
+      // Or a full https:// link
+      let url;
+      try {
+        url = new URL(value);
+      } catch {
+        throw new Error('Image must be /images/vehicles/<file> or an https:// link.');
+      }
+      if (url.protocol !== 'https:') {
+        throw new Error('Image links must start with https://.');
+      }
+      return true;
+    }),
+  body('image_alt').trim()
+    .isLength({ max: 255 }).withMessage('Image description must be 255 characters or fewer.')
+    .custom((value, { req }) => {
+      if (req.body.image_url && !value) {
+        throw new Error('Add a short image description (alt text) for screen readers.');
+      }
+      return true;
+    })
 ];
 
 // Turn validated form data into what the model expects
@@ -49,7 +75,9 @@ const toVehicleData = (req) => {
     mileage: data.mileage,
     description: data.description || null,
     isAvailable: req.body.is_available === 'on',
-    isFeatured: req.body.is_featured === 'on'
+    isFeatured: req.body.is_featured === 'on',
+    imageUrl: data.image_url || null,
+    imageAlt: data.image_alt || null
   };
 };
 
@@ -89,13 +117,22 @@ const showEditVehicle = async (req, res, next) => {
   const vehicleId = parseId(req.params.id);
   if (!vehicleId) return next();
 
-  const vehicle = await getVehicleById(vehicleId);
+  const [vehicle, images] = await Promise.all([
+    getVehicleById(vehicleId),
+    getVehicleImages(vehicleId)
+  ]);
   if (!vehicle) return next();
+
+  const primary = images.find(image => image.is_primary);
 
   renderForm(res, 200, {
     heading: `Edit ${vehicle.year} ${vehicle.make} ${vehicle.model}`,
     action: `/dashboard/vehicles/${vehicleId}/edit`,
-    formData: vehicle
+    formData: {
+      ...vehicle,
+      image_url: primary ? primary.image_url : '',
+      image_alt: primary ? primary.alt_text : ''
+    }
   });
 };
 
