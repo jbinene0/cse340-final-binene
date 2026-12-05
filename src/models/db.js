@@ -8,9 +8,10 @@ import { Pool } from 'pg';
  * This improves performance and reduces load on the database server.
  *
  * Uses a connection string from environment variables for simplified setup.
- * Paste the CSE IO Connection String into DB_URL, including ?sslmode=require.
+ * Paste the CSE IO Verified Connection String into DB_URL, with sslmode=verify-full
+ * (remove &sslrootcert=system; Node's pg does not need it).
  * Format example:
- * postgresql://username:password@host:port/database?sslmode=require
+ * postgresql://username:password@host:port/database?sslmode=verify-full
  */
 const pool = new Pool({
     connectionString: process.env.DB_URL
@@ -62,4 +63,4 @@ if (process.env.NODE_ENV?.includes('dev') && process.env.ENABLE_SQL_LOGGING === 
 }
 
 export { pool };
-export default db;``
+export default db;

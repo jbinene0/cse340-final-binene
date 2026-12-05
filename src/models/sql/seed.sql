@@ -2,7 +2,7 @@
 INSERT INTO categories (name) VALUES
   ('Trucks'), ('Vans'), ('Cars'), ('SUVs');
 
--- Test accounts (password for all: see README instructions, never stored in plain text)
+-- Test accounts: emails and roles listed in README; password provided in course instructions
 INSERT INTO users (first_name, last_name, email, password_hash, role_id) VALUES
   ('Olivia', 'Owner',    'owner@example.com',    '$2b$10$Gdmh7ZIH9EQhzQbxtd7IJOSqyR6agKgAcLjeA63ZA5v75CpXUWqjy', (SELECT role_id FROM roles WHERE role_name = 'owner')),
   ('Evan',   'Employee', 'employee@example.com', '$2b$10$QRdbEHruc5kRiqNL8BkcueKk5Tq4PW00bj0rvhpINe8UJWYJ.vlM.', (SELECT role_id FROM roles WHERE role_name = 'employee')),
