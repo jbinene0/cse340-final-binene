@@ -13,6 +13,7 @@ import { staffReviewsList, staffDeleteReview } from './dashboard/reviews.js';
 import { messagesList, toggleRead } from './dashboard/messages.js';
 import { categoryValidation, categoriesPage, addCategory, editCategory, removeCategory } from './dashboard/categories.js';
 import { vehicleValidation, vehiclesAdminList, showNewVehicle, submitNewVehicle, showEditVehicle, submitEditVehicle, removeVehicle } from './dashboard/vehicles.js';
+import { roleValidation, usersPage, changeRole, removeUser } from './dashboard/users.js';
 
 const router = Router();
 const staffOnly = requireRole('owner', 'employee');
@@ -64,5 +65,8 @@ router.post('/dashboard/categories/:id/delete', ownerOnly, removeCategory);
 router.get('/dashboard/vehicles/new', ownerOnly, showNewVehicle);
 router.post('/dashboard/vehicles/new', ownerOnly, vehicleValidation, submitNewVehicle);
 router.post('/dashboard/vehicles/:id/delete', ownerOnly, removeVehicle);
+router.get('/dashboard/users', ownerOnly, usersPage);
+router.post('/dashboard/users/:id/role', ownerOnly, roleValidation, changeRole);
+router.post('/dashboard/users/:id/delete', ownerOnly, removeUser);
 
 export default router;
