@@ -9,6 +9,8 @@ import { requestValidation, showRequestForm, submitRequest, myRequestsPage, requ
 import { dashboardHome } from './dashboard/index.js';
 import { statusValidation, noteValidation, staffRequestsList, staffRequestDetail, updateStatus, submitNote } from './dashboard/requests.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
+import { staffReviewsList, staffDeleteReview } from './dashboard/reviews.js';
+import { messagesList, toggleRead } from './dashboard/messages.js';
 
 const router = Router();
 const staffOnly = requireRole('owner', 'employee');
@@ -43,5 +45,9 @@ router.get('/dashboard/requests', staffOnly, staffRequestsList);
 router.get('/dashboard/requests/:id', staffOnly, staffRequestDetail);
 router.post('/dashboard/requests/:id/status', staffOnly, statusValidation, updateStatus);
 router.post('/dashboard/requests/:id/notes', staffOnly, noteValidation, submitNote);
+router.get('/dashboard/reviews', staffOnly, staffReviewsList);
+router.post('/dashboard/reviews/:id/delete', staffOnly, staffDeleteReview);
+router.get('/dashboard/messages', staffOnly, messagesList);
+router.post('/dashboard/messages/:id/toggle-read', staffOnly, toggleRead);
 
 export default router;

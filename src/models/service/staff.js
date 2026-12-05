@@ -83,4 +83,11 @@ const addNote = async ({ requestId, authorId, note }) => {
   await db.query(sql, [requestId, authorId, note]);
 };
 
-export { STATUSES, getAllRequests, getRequestById, updateRequestStatus, addNote };
+const countOpenRequests = async () => {
+  const result = await db.query(
+    "SELECT COUNT(*)::int AS count FROM service_requests WHERE status <> 'Completed'"
+  );
+  return result.rows[0].count;
+};
+
+export { STATUSES, getAllRequests, getRequestById, updateRequestStatus, addNote, countOpenRequests };

@@ -1,0 +1,22 @@
+<%- include('../../partials/header') %>
+<a href="/dashboard">&larr; Dashboard</a>
+<h1>Contact Messages</h1>
+
+<% if (messages.length === 0) { %>
+  <p>No messages yet.</p>
+<% } else { %>
+  <% messages.forEach(message => { %>
+    <article class="review <%= message.is_read ? '' : 'unread' %>" id="message-<%= message.message_id %>">
+      <p>
+        <strong><%= message.subject %></strong>
+        <% if (!message.is_read) { %><span class="badge">New</span><% } %>
+      </p>
+      <p>From <%= message.name %> (<%= message.email %>) · <%= new Date(message.created_at).toLocaleString() %></p>
+      <p class="message-body"><%= message.message %></p>
+      <form action="/dashboard/messages/<%= message.message_id %>/toggle-read" method="POST" class="inline-form-light">
+        <button type="submit">Mark as <%= message.is_read ? 'unread' : 'read' %></button>
+      </form>
+    </article>
+  <% }) %>
+<% } %>
+<%- include('../../partials/footer') %>

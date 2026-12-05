@@ -1,0 +1,28 @@
+<%- include('../../partials/header') %>
+<a href="/dashboard">&larr; Dashboard</a>
+<h1>Moderate Reviews</h1>
+
+<% if (deleted) { %>
+  <p class="success">Review deleted.</p>
+<% } %>
+
+<% if (reviews.length === 0) { %>
+  <p>No reviews yet.</p>
+<% } else { %>
+  <% reviews.forEach(review => { %>
+    <article class="review">
+      <p>
+        <strong><%= review.first_name %> <%= review.last_name %></strong>
+        on <a href="/vehicle/<%= review.vehicle_id %>"><%= review.year %> <%= review.make %> <%= review.model %></a>
+        · <%= '★'.repeat(review.rating) %><%= '☆'.repeat(5 - review.rating) %>
+      </p>
+      <p><%= review.body %></p>
+      <small><%= new Date(review.created_at).toLocaleString() %></small>
+      <form action="/dashboard/reviews/<%= review.review_id %>/delete" method="POST" class="inline-form-light"
+            onsubmit="return confirm('Delete this review?');">
+        <button type="submit">Delete</button>
+      </form>
+    </article>
+  <% }) %>
+<% } %>
+<%- include('../../partials/footer') %>

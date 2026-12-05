@@ -59,4 +59,28 @@ const deleteReview = async (reviewId, userId) => {
   return result.rows[0];
 };
 
-export { getReviewsByVehicle, createReview, getReviewForUser, updateReview, deleteReview };
+// Staff: every review with vehicle and author
+const getAllReviews = async () => {
+  const sql = `
+    SELECT r.review_id, r.rating, r.body, r.created_at,
+           u.first_name, u.last_name,
+           v.vehicle_id, v.year, v.make, v.model
+    FROM reviews r
+    JOIN users u ON r.user_id = u.user_id
+    JOIN vehicles v ON r.vehicle_id = v.vehicle_id
+    ORDER BY r.created_at DESC
+  `;
+  const result = await db.query(sql);
+  return result.rows;
+};
+
+// Staff: delete any review (no ownership check, protected by role middleware)
+const deleteReviewById = async (reviewId) => {
+  const result = await db.query(
+    'DELETE FROM reviews WHERE review_id = $1 RETURNING review_id',
+    [reviewId]
+  );
+  return result.rows[0];
+};
+
+export { getReviewsByVehicle, createReview, getReviewForUser, updateReview, deleteReview, getAllReviews, deleteReviewById };

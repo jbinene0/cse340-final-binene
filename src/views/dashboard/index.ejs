@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<h1>Dashboard</h1>
+<p>Signed in as <%= user.firstName %> (<%= user.role %>)</p>
+
+<h2>Staff tools</h2>
+<ul>
+  <li><a href="/dashboard/requests">Service requests</a> (<%= openRequests %> open)</li>
+  <li><a href="/dashboard/reviews">Moderate reviews</a></li>
+  <li><a href="/dashboard/messages">Contact messages</a> (<%= unreadMessages %> unread)</li>
+</ul>
+
+<% if (user.role === 'owner') { %>
+  <h2>Owner tools</h2>
+  <p>Vehicle, category, and user management coming in the next steps.</p>
+<% } %>
+<%- include('../partials/footer') %>

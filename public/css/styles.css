@@ -26,3 +26,7 @@ main { padding: 1rem; min-height: 70vh; }
 
 .timeline li { margin-bottom: 0.75rem; }
 .status { font-weight: bold; }
+
+.unread { background: #f0f7ff; }
+.badge { background: #1d4ed8; color: #fff; border-radius: 4px; padding: 0 0.4rem; font-size: 0.8rem; }
+.message-body { white-space: pre-wrap; }
