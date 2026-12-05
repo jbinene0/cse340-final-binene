@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<a href="/dashboard">&larr; Dashboard</a>
+<h1>System Activity</h1>
+<p>The 50 most recent events across the site.</p>
+
+<% if (activity.length === 0) { %>
+  <p>No activity yet.</p>
+<% } else { %>
+  <table class="table">
+    <thead>
+      <tr><th>When</th><th>Type</th><th>Details</th><th>By</th></tr>
+    </thead>
+    <tbody>
+      <% activity.forEach(event => { %>
+        <tr>
+          <td><%= new Date(event.occurred_at).toLocaleString() %></td>
+          <td><%= event.type %></td>
+          <td><a href="<%= event.link %>"><%= event.summary %></a></td>
+          <td><%= event.actor || 'Former staff member' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('../partials/footer') %>
