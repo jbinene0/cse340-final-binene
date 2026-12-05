@@ -43,4 +43,42 @@ const getRequestsByUser = async (userId) => {
   return result.rows;
 };
 
-export { SERVICE_TYPES, createServiceRequest, getRequestsByUser };
+// Only returns the request if it belongs to this user
+const getRequestForUser = async (requestId, userId) => {
+  const sql = `
+    SELECT request_id, vehicle_info, service_type, description, status, created_at, updated_at
+    FROM service_requests
+    WHERE request_id = $1 AND user_id = $2
+  `;
+  const result = await db.query(sql, [requestId, userId]);
+  return result.rows[0];
+};
+
+const getRequestHistory = async (requestId) => {
+  const sql = `
+    SELECT h.old_status, h.new_status, h.changed_at,
+           u.first_name AS changed_by_name
+    FROM request_status_history h
+    LEFT JOIN users u ON h.changed_by = u.user_id
+    WHERE h.request_id = $1
+    ORDER BY h.changed_at, h.history_id
+  `;
+  const result = await db.query(sql, [requestId]);
+  return result.rows;
+};
+
+const getRequestNotes = async (requestId) => {
+  const sql = `
+    SELECT n.note, n.created_at,
+           u.first_name AS author_name
+    FROM service_notes n
+    LEFT JOIN users u ON n.author_id = u.user_id
+    WHERE n.request_id = $1
+    ORDER BY n.created_at
+  `;
+  const result = await db.query(sql, [requestId]);
+  return result.rows;
+};
+
+export {
+  SERVICE_TYPES, createServiceRequest, getRequestsByUser, getRequestForUser, getRequestHistory, getRequestNotes };

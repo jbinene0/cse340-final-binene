@@ -6,7 +6,7 @@ import { registrationValidation, showRegistrationForm, submitRegistration } from
 import { loginValidation, showLoginForm, submitLogin, logout } from './forms/login.js';
 import { reviewValidation, submitReview, showEditReview, submitEditReview, submitDeleteReview } from './reviews/reviews.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
-import { requestValidation, showRequestForm, submitRequest, myRequestsPage } from './service/requests.js';
+import { requestValidation, showRequestForm, submitRequest, myRequestsPage, requestDetailPage } from './service/requests.js';
 
 
 const router = Router();
@@ -33,5 +33,6 @@ router.post('/reviews/:id/delete', requireLogin, submitDeleteReview);
 router.get('/service/new', requireLogin, showRequestForm);
 router.post('/service/new', requireLogin, requestValidation, submitRequest);
 router.get('/service/my-requests', requireLogin, myRequestsPage);
+router.get('/service/requests/:id', requireLogin, requestDetailPage);
 
 export default router;

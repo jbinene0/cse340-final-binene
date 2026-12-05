@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<a href="/service/my-requests">&larr; My requests</a>
+
+<h1><%= request.service_type %>: <%= request.vehicle_info %></h1>
+<p><strong>Current status:</strong> <span class="status"><%= request.status %></span></p>
+<p><small>Submitted <%= new Date(request.created_at).toLocaleString() %></small></p>
+
+<% if (request.description) { %>
+  <p><%= request.description %></p>
+<% } %>
+
+<h2>Status history</h2>
+<ol class="timeline">
+  <% history.forEach(entry => { %>
+    <li>
+      <% if (entry.old_status) { %>
+        <%= entry.old_status %> &rarr; <strong><%= entry.new_status %></strong>
+      <% } else { %>
+        <strong><%= entry.new_status %></strong>
+      <% } %>
+      <br>
+      <small>
+        <%= new Date(entry.changed_at).toLocaleString() %>
+        · by <%= entry.changed_by_name || 'former staff member' %>
+      </small>
+    </li>
+  <% }) %>
+</ol>
+
+<h2>Notes from our team</h2>
+<% if (notes.length === 0) { %>
+  <p>No notes yet.</p>
+<% } else { %>
+  <% notes.forEach(note => { %>
+    <article class="review">
+      <p><%= note.note %></p>
+      <small><%= note.author_name || 'Former staff member' %> · <%= new Date(note.created_at).toLocaleString() %></small>
+    </article>
+  <% }) %>
+<% } %>
+<%- include('../partials/footer') %>

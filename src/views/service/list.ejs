@@ -17,7 +17,7 @@
     <tbody>
       <% requests.forEach(request => { %>
         <tr>
-          <td><%= request.vehicle_info %></td>
+          <td><a href="/service/requests/<%= request.request_id %>"><%= request.vehicle_info %></a></td>
           <td><%= request.service_type %></td>
           <td><%= request.status %></td>
           <td><%= new Date(request.created_at).toLocaleDateString() %></td>

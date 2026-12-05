@@ -1,5 +1,6 @@
 import { body, validationResult, matchedData } from 'express-validator';
-import { SERVICE_TYPES, createServiceRequest, getRequestsByUser } from '../../models/service/requests.js';
+import { SERVICE_TYPES, createServiceRequest, getRequestsByUser, getRequestForUser, getRequestHistory, getRequestNotes } from '../../models/service/requests.js';
+import { parseId } from '../../utils/parse-id.js';
 
 const requestValidation = [
   body('vehicle_info').trim()
@@ -45,4 +46,19 @@ const myRequestsPage = async (req, res) => {
   });
 };
 
-export { requestValidation, showRequestForm, submitRequest, myRequestsPage };
+const requestDetailPage = async (req, res, next) => {
+  const requestId = parseId(req.params.id);
+  if (!requestId) return next();
+
+  const request = await getRequestForUser(requestId, req.session.user.userId);
+  if (!request) return next();
+
+  const [history, notes] = await Promise.all([
+    getRequestHistory(requestId),
+    getRequestNotes(requestId)
+  ]);
+
+  res.render('service/detail', { title: 'Service Request', request, history, notes });
+};
+
+export { requestValidation, showRequestForm, submitRequest, myRequestsPage, requestDetailPage };
