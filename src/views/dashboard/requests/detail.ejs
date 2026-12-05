@@ -1,0 +1,75 @@
+<%- include('../../partials/header') %>
+<a href="/dashboard/requests">&larr; All requests</a>
+<h1>Request #<%= request.request_id %>: <%= request.service_type %></h1>
+
+<% if (updated === 'status') { %>
+  <p class="success">Status updated.</p>
+<% } else if (updated === 'note') { %>
+  <p class="success">Note added.</p>
+<% } else if (updated === 'nochange') { %>
+  <p>Status was already <%= request.status %>.</p>
+<% } %>
+
+<% if (errors.length > 0) { %>
+  <ul class="errors">
+    <% errors.forEach(error => { %>
+      <li><%= error.msg %></li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<ul class="specs">
+  <li><strong>Customer:</strong> <%= request.first_name %> <%= request.last_name %> (<%= request.email %>)</li>
+  <li><strong>Vehicle:</strong> <%= request.vehicle_info %></li>
+  <li><strong>Submitted:</strong> <%= new Date(request.created_at).toLocaleString() %></li>
+  <li><strong>Current status:</strong> <span class="status"><%= request.status %></span></li>
+</ul>
+
+<% if (request.description) { %>
+  <p><%= request.description %></p>
+<% } %>
+
+<h2>Update status</h2>
+<form action="/dashboard/requests/<%= request.request_id %>/status" method="POST" class="form">
+  <label for="status">Status</label>
+  <select id="status" name="status" required>
+    <% statuses.forEach(s => { %>
+      <option value="<%= s %>" <%= request.status === s ? 'selected' : '' %>><%= s %></option>
+    <% }) %>
+  </select>
+  <button type="submit">Update Status</button>
+</form>
+
+<h2>Status history</h2>
+<ol class="timeline">
+  <% history.forEach(entry => { %>
+    <li>
+      <% if (entry.old_status) { %>
+        <%= entry.old_status %> &rarr; <strong><%= entry.new_status %></strong>
+      <% } else { %>
+        <strong><%= entry.new_status %></strong>
+      <% } %>
+      <br>
+      <small><%= new Date(entry.changed_at).toLocaleString() %> · by <%= entry.changed_by_name || 'former staff member' %></small>
+    </li>
+  <% }) %>
+</ol>
+
+<h2>Notes</h2>
+<% if (notes.length === 0) { %>
+  <p>No notes yet.</p>
+<% } else { %>
+  <% notes.forEach(note => { %>
+    <article class="review">
+      <p><%= note.note %></p>
+      <small><%= note.author_name || 'Former staff member' %> · <%= new Date(note.created_at).toLocaleString() %></small>
+    </article>
+  <% }) %>
+<% } %>
+
+<form action="/dashboard/requests/<%= request.request_id %>/notes" method="POST" class="form">
+  <label for="note">Add a note (visible to the customer)</label>
+  <textarea id="note" name="note" rows="3" maxlength="2000" required><%= noteText %></textarea>
+  <button type="submit">Add Note</button>
+</form>
+<%- include('../../partials/footer') %>

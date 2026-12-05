@@ -16,6 +16,9 @@
     <% }) %>
     <a href="/contact">Contact</a>
     <% if (user) { %>
+      <% if (user.role === 'owner' || user.role === 'employee') { %>
+        <a href="/dashboard">Dashboard</a>
+      <% } %>
       <a href="/service/my-requests">My Requests</a>
       <span>Hi, <%= user.firstName %></span>
       <form action="/logout" method="POST" class="inline-form">

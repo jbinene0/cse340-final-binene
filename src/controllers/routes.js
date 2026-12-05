@@ -5,11 +5,13 @@ import { contactValidation, showContactForm, submitContactForm } from './forms/c
 import { registrationValidation, showRegistrationForm, submitRegistration } from './forms/registration.js';
 import { loginValidation, showLoginForm, submitLogin, logout } from './forms/login.js';
 import { reviewValidation, submitReview, showEditReview, submitEditReview, submitDeleteReview } from './reviews/reviews.js';
-import { requireLogin, requireRole } from '../middleware/auth.js';
 import { requestValidation, showRequestForm, submitRequest, myRequestsPage, requestDetailPage } from './service/requests.js';
-
+import { dashboardHome } from './dashboard/index.js';
+import { statusValidation, noteValidation, staffRequestsList, staffRequestDetail, updateStatus, submitNote } from './dashboard/requests.js';
+import { requireLogin, requireRole } from '../middleware/auth.js';
 
 const router = Router();
+const staffOnly = requireRole('owner', 'employee');
 
 // Public pages
 router.get('/', homePage);
@@ -34,5 +36,12 @@ router.get('/service/new', requireLogin, showRequestForm);
 router.post('/service/new', requireLogin, requestValidation, submitRequest);
 router.get('/service/my-requests', requireLogin, myRequestsPage);
 router.get('/service/requests/:id', requireLogin, requestDetailPage);
+
+// Staff (owner + employee)
+router.get('/dashboard', staffOnly, dashboardHome);
+router.get('/dashboard/requests', staffOnly, staffRequestsList);
+router.get('/dashboard/requests/:id', staffOnly, staffRequestDetail);
+router.post('/dashboard/requests/:id/status', staffOnly, statusValidation, updateStatus);
+router.post('/dashboard/requests/:id/notes', staffOnly, noteValidation, submitNote);
 
 export default router;
