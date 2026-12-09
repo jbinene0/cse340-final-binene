@@ -77,7 +77,6 @@ As a cybersecurity major, I treated security as a core part of the build rather 
 - Each vehicle has one primary image. Images come from the `public` folder or `https://` links; there is no file upload.
 - After logging in, users always return to the home page, not the page they were trying to reach.
 - Users cannot change their own password or profile.
-- The site uses a basic layout and has not been fully tested on small mobile screens.
 
 ## Running Locally
 
