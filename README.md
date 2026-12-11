@@ -77,6 +77,7 @@ As a cybersecurity major, I treated security as a core part of the build rather 
 - Each vehicle has one primary image. Images come from the `public` folder or `https://` links; there is no file upload.
 - After logging in, users always return to the home page, not the page they were trying to reach.
 - Users cannot change their own password or profile.
+- Success messages use URL query parameters instead of session flash messages, so they reappear if the page is refreshed.
 
 ## Running Locally
 
